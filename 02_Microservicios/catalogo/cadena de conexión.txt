@@ -1,0 +1,1 @@
+postgresql://usr_catalogo_app:Demo2026-Catalogo%21@ep-billowing-meadow-bbrbti6k.c-15.us-east-1.aws.neon.tech/bd_catalogo?sslmode=require&channel_binding=require

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empresa Comercial | Catálogo y Terceros</title>
+<style>
+:root{--bg:#f5f7fb;--ink:#24364d;--muted:#586c82;--stroke:#d5e0eb;--blue:#245e91;--good:#267348;--bad:#a73843}
+*{box-sizing:border-box} body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1100px;margin:auto;padding:26px 18px 50px} header{padding:26px;background:#e8eef7;border-radius:16px;margin-bottom:16px} h1{font-size:clamp(24px,3vw,34px);margin:2px 0} h2{font-size:21px;margin:0 0 8px}p{margin:6px 0 12px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}nav a{padding:6px 11px;background:white;border:1px solid var(--stroke);border-radius:20px;text-decoration:none;color:var(--blue);font-size:13px} nav a.activo{background:var(--blue);color:white}nav .no-disponible{opacity:.4;cursor:not-allowed}nav span{padding:6px 11px;border:1px solid var(--stroke);border-radius:20px;font-size:13px}
+.box{background:white;border:1px solid var(--stroke);padding:22px;border-radius:14px;margin-bottom:15px;box-shadow:0 3px 12px #24364d0c}
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.pasos div{padding:14px;background:#e7eef7;border-radius:10px;font-size:13px}
+button{border:0;color:white;background:var(--blue);padding:10px 14px;border-radius:8px;cursor:pointer;font:inherit;font-weight:600}button:hover{filter:brightness(.9)}button:disabled{opacity:.5;cursor:default}button.segundo{background:#e4effa;color:var(--blue)}
+.opciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:15px 0}.field{display:grid;gap:5px}label{font-size:13px;font-weight:700}input,select{width:100%;padding:10px;border-radius:7px;border:1px solid #b0c0d1;font:inherit}input:focus,button:focus-visible{outline:3px solid #9ebce1;outline-offset:2px}
+.resultado{margin-top:14px;border:1px solid var(--stroke);border-radius:9px;padding:12px;background:#f8fbff;color:#34475d;white-space:pre-wrap;word-break:break-word}.resultado.error{border-color:#ecc0c5;background:#fff1f2;color:var(--bad)}
+.tabla{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px;border-bottom:1px solid #e2e8f1;text-align:left;vertical-align:top}th{background:#edf3fa;color:#506c87;white-space:nowrap}td{min-width:70px}
+.aviso{background:#fff9e8;padding:12px;border-left:4px solid #b88929;margin-top:12px;color:#66501e}small{color:var(--muted)}footer{font-size:13px;margin-top:16px} .linea{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#clave{max-width:390px} @media(max-width:700px){.pasos{grid-template-columns:1fr}header{padding:18px}}
+
+.resultado.ok{background:#e9f6ef;color:#236845;border-color:#bfe2cd}
+.resultado{white-space:pre-wrap}
+.tabla table{min-width:690px}
+.fila-controles{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:15px 0 12px}
+.fila-controles .field{min-width:185px;flex:1 1 190px}
+.fila-controles .campo-limite{flex:0 1 140px;min-width:130px}
+.fila-controles button{flex:0 0 auto}
+.paginacion{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:14px}
+.mensaje-neutral{color:var(--muted);font-size:13px}
+.registro-acciones{grid-column:1/-1}
+.aviso{border-left:4px solid #b88929}
+main header nav{margin-top:16px}
+@media(max-width:700px){.fila-controles .field,.fila-controles .campo-limite{flex:1 1 100%}}
+</style>
+</head>
+<body><main>
+<header>
+  <div style="font-size:12px;letter-spacing:.07em;font-weight:800;color:#386b98">EMPRESA COMERCIAL · SERVICIO <span id="puerto"></span></div>
+  <h1>Catálogo y Terceros</h1>
+  <p>Productos, categorías, proveedores y sedes.</p>
+  <nav id="nav" aria-label="Servicios disponibles"></nav>
+</header>
+
+<section class="box" aria-labelledby="conex-title">
+  <h2 id="conex-title">Conexión con Neon</h2>
+  <p>Estado de la base de datos.</p>
+  <button id="btn-salud" type="button">Comprobar conexión con Neon</button>
+  <div class="resultado" id="msg-salud" role="status" aria-live="polite">Sin comprobar.</div>
+</section>
+
+<section class="box" aria-labelledby="consultas-title">
+  <h2 id="consultas-title">Consultas</h2>
+  <p>Introduce la clave de acceso de tu archivo <code>.env</code>.</p>
+  <div class="linea">
+    <label for="clave">Clave de acceso HTTP</label>
+    <input id="clave" type="password" autocomplete="off" spellcheck="false" placeholder="Pegar API_ACCESS_KEY">
+    <button class="segundo" type="button" id="btn-ver-clave">Mostrar/ocultar</button>
+    <button class="segundo" type="button" id="btn-comprobar-clave">Comprobar clave</button>
+  </div>
+  <div class="resultado" id="msg-clave" role="status" aria-live="polite">Clave sin comprobar.</div>
+  <div class="fila-controles">
+    <div class="field">
+      <label for="entidad">Consultar</label>
+      <select id="entidad">
+        <option value="productos">Productos</option>
+        <option value="categorias">Categorías</option>
+        <option value="sedes">Sedes</option>
+        <option value="proveedores">Proveedores</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="busqueda">Nombre o SKU del producto</label>
+      <input id="busqueda" maxlength="100" placeholder="Buscar producto">
+    </div>
+    <div class="field campo-limite">
+      <label for="limite">Filas por página</label>
+      <select id="limite"><option>5</option><option selected>10</option><option>20</option><option>50</option></select>
+    </div>
+    <button id="btn-consultar" type="button">Consultar datos</button>
+  </div>
+  <div class="resultado" id="msg-consulta" role="status" aria-live="polite">Selecciona una consulta.</div>
+  <div class="tabla" id="tabla-resultados" aria-live="polite"></div>
+  <div class="paginacion">
+    <span class="mensaje-neutral" id="indicador-pagina">Sin consultar</span>
+    <div class="linea">
+      <button id="btn-anterior" class="segundo" type="button" disabled>Anterior</button>
+      <button id="btn-siguiente" class="segundo" type="button" disabled>Siguiente</button>
+    </div>
+  </div>
+</section>
+
+<section class="box" aria-labelledby="registro-title">
+  <h2 id="registro-title">Registrar producto</h2>
+  <p>Introduce un SKU nuevo, nombre, categoría y precio.</p>
+  <form id="form-producto" class="fields">
+    <div class="field">
+      <label for="nuevo-sku">Código SKU</label>
+      <input id="nuevo-sku" required minlength="2" maxlength="30" placeholder="SKU-NUEVO-001">
+    </div>
+    <div class="field">
+      <label for="nuevo-nombre">Producto</label>
+      <input id="nuevo-nombre" required minlength="2" maxlength="120" placeholder="Nombre del producto">
+    </div>
+    <div class="field">
+      <label for="nuevo-categoria">ID de categoría</label>
+      <input id="nuevo-categoria" required type="number" min="1" step="1" value="1">
+    </div>
+    <div class="field">
+      <label for="nuevo-precio">Precio de lista</label>
+      <input id="nuevo-precio" required type="number" min="0" max="9999999999" step="0.01" placeholder="24900.00">
+    </div>
+    <div class="registro-acciones">
+      <button type="submit">Guardar registro</button>
+    </div>
+  </form>
+  <div class="aviso">Esta operación modifica datos en Neon. Revisa la información antes de confirmar.</div>
+  <div class="resultado" id="msg-registro" role="status" aria-live="polite">Sin registros enviados.</div>
+</section>
+<footer><a href="/docs">Documentación de la API</a></footer>
+</main>
+<script>
+
+'use strict';
+
+const catalogoServicios = [
+  ['catalogo', 8001, 'Catálogo'],
+  ['identidad', 8002, 'Identidad'],
+  ['compras', 8003, 'Compras'],
+  ['inventarios', 8004, 'Inventarios'],
+  ['ventas', 8005, 'Ventas'],
+  ['reportes', 8006, 'Reportes']
+];
+async function cargarMenuServicios(servicioActivo, idMenu) {
+  const menu = document.getElementById(idMenu);
+  if (!menu) return;
+  let direcciones = {};
+  try {
+    const respuesta = await fetch('/panel/enlaces', {cache: 'no-store'});
+    if (respuesta.ok) direcciones = await respuesta.json();
+  } catch (_error) {
+    direcciones = {};
+  }
+  const esLocal = ['127.0.0.1', 'localhost', '::1'].includes(location.hostname);
+  menu.replaceChildren();
+  for (const [nombre, puerto, etiqueta] of catalogoServicios) {
+    let destino = '';
+    const publica = direcciones[nombre];
+    if (typeof publica === 'string' && publica.trim()) {
+      try {
+        const url = new URL(publica);
+        if (['http:', 'https:'].includes(url.protocol)) {
+          destino = url.href.replace(/\/$/, '') + '/panel';
+        }
+      } catch (_error) { /* URL de configuración no válida. */ }
+    }
+    if (!destino && esLocal) {
+      const host = location.hostname === '::1' ? '[::1]' : location.hostname;
+      destino = `${location.protocol}//${host}:${puerto}/panel`;
+    }
+    if (!destino && nombre === servicioActivo) destino = location.origin + '/panel';
+    const enlace = document.createElement(destino ? 'a' : 'span');
+    enlace.textContent = etiqueta;
+    if (destino) enlace.href = destino;
+    else enlace.title = 'Enlace público aún no configurado';
+    if (nombre === servicioActivo) {
+      enlace.classList.add('activo');
+      if (destino) enlace.setAttribute('aria-current', 'page');
+    }
+    if (!destino) enlace.classList.add('no-disponible');
+    menu.append(enlace);
+  }
+}
+
+cargarMenuServicios('catalogo', 'nav');
+const $ = (id) => document.getElementById(id);
+$('puerto').textContent=location.port;
+let paginaActual = 1;
+let ultimaCantidad = 0;
+let ultimaConsulta = 'productos';
+const columnas = {
+  productos: [['id_producto','ID'],['sku','SKU'],['nombre','Producto'],['categoria','Categoría'],['precio_lista','Precio de lista'],['estado','Estado']],
+  categorias: [['id_categoria','ID'],['nombre','Categoría'],['descripcion','Descripción'],['estado','Estado']],
+  sedes: [['id_sede','ID'],['nombre','Sede'],['ciudad','Ciudad'],['tipo_sede','Tipo'],['estado','Estado']],
+  proveedores: [['id_proveedor','ID'],['identificacion','Identificación'],['razon_social','Proveedor'],['ciudad','Ciudad'],['estado','Estado']]
+};
+function mensaje(id, texto, tipo='') {
+  const el=$(id);el.textContent=texto;el.className='resultado'+(tipo?' '+tipo:'');
+}
+async function solicitar(ruta, {method='GET', body=null, auth=false}={}) {
+  const headers={};
+  if(auth) {
+    const clave=$('clave').value.trim();
+    if(!clave) throw new Error('Primero introduce la clave de acceso HTTP.');
+    headers['X-API-Key']=clave;
+  }
+  if(body !== null) headers['Content-Type']='application/json';
+  let respuesta;
+  try {respuesta=await fetch(ruta,{method,headers,body:body===null?undefined:JSON.stringify(body),cache:'no-store'});}
+  catch {throw new Error('No fue posible contactar a FastAPI. Revisa que la terminal con Uvicorn siga abierta.');}
+  const datos=await respuesta.json().catch(()=>({}));
+  if(!respuesta.ok) {
+    const detalle=typeof datos.detail==='string'?datos.detail:
+      Array.isArray(datos.detail)?datos.detail.map(x=>x.msg).join('; '):`Error HTTP ${respuesta.status}`;
+    throw new Error(detalle || `Error HTTP ${respuesta.status}`);
+  }
+  return datos;
+}
+function dibujarTabla(datos, nombre) {
+  const cont=$('tabla-resultados');cont.replaceChildren();
+  if(!Array.isArray(datos)||datos.length===0) {const el=document.createElement('p');el.className='empty';el.textContent='La consulta se realizó, pero no encontró registros con esos filtros.';cont.append(el);return;}
+  const tabla=document.createElement('table');const cabeza=document.createElement('thead');const fila=document.createElement('tr');
+  columnas[nombre].forEach(([,titulo])=>{const celda=document.createElement('th');celda.textContent=titulo;fila.append(celda);});
+  cabeza.append(fila);tabla.append(cabeza);
+  const cuerpo=document.createElement('tbody');
+  datos.forEach(objeto=>{
+    const tr=document.createElement('tr');
+    columnas[nombre].forEach(([clave])=>{
+      const td=document.createElement('td');
+      const valor=objeto[clave];
+      td.textContent=valor===null||valor===undefined?'—':String(valor);
+      tr.append(td);
+    });cuerpo.append(tr);
+  });
+  tabla.append(cuerpo);cont.append(tabla);
+}
+$('btn-salud').addEventListener('click',async()=>{
+  mensaje('msg-salud','Consultando Neon...');
+  try {
+    const r=await solicitar('/salud/bd');
+    mensaje('msg-salud',`Conexión correcta. Base: ${r.base}. Productos: ${r.productos}.`,'ok');
+  } catch(e) { mensaje('msg-salud',e.message,'error'); }
+});
+$('btn-ver-clave').addEventListener('click',()=>{
+  $('clave').type=$('clave').type==='password'?'text':'password';
+});
+$('btn-comprobar-clave').addEventListener('click',async()=>{
+  mensaje('msg-clave','Comprobando autorización...');
+  try {await solicitar('/api/catalogo/categorias',{auth:true});mensaje('msg-clave','Clave correcta. Ya puedes consultar las rutas protegidas.','ok');}
+  catch(e){mensaje('msg-clave',e.message,'error');}
+});
+async function consultar(pagina=1) {
+  const tipo=$('entidad').value;
+  if(pagina<1)return;
+  mensaje('msg-consulta','Consultando los registros...');
+  $('btn-consultar').disabled=true;
+  try {
+    let ruta='/api/catalogo/'+tipo;
+    const limite=Number($('limite').value);
+    if(tipo==='productos') {
+      const p=new URLSearchParams({busqueda:$('busqueda').value.trim(),limite:String(limite),pagina:String(pagina)});
+      ruta+='?'+p.toString();
+    }
+    const resultado=await solicitar(ruta,{auth:true});
+    dibujarTabla(resultado,tipo);
+    paginaActual=pagina;ultimaCantidad=resultado.length;ultimaConsulta=tipo;
+    $('indicador-pagina').textContent=tipo==='productos'?`Página ${pagina} · ${resultado.length} registros visibles`:`${resultado.length} registros`;
+    $('btn-anterior').disabled=tipo!=='productos'||pagina<=1;
+    $('btn-siguiente').disabled=tipo!=='productos'||resultado.length<limite;
+    mensaje('msg-consulta',`Consulta correcta: ${resultado.length} registros de ${tipo}. No se modificó la base de datos.`,'ok');
+  }catch(e){mensaje('msg-consulta',e.message,'error');}
+  finally{$('btn-consultar').disabled=false;}
+}
+$('btn-consultar').addEventListener('click',()=>consultar(1));
+$('btn-anterior').addEventListener('click',()=>consultar(paginaActual-1));
+$('btn-siguiente').addEventListener('click',()=>consultar(paginaActual+1));
+$('entidad').addEventListener('change',()=>{
+ $('busqueda').disabled=$('entidad').value!=='productos';
+ $('limite').disabled=$('entidad').value!=='productos';
+ $('tabla-resultados').replaceChildren();
+ $('indicador-pagina').textContent='Sin consultar';
+ $('btn-anterior').disabled=true;$('btn-siguiente').disabled=true;
+});
+$('form-producto').addEventListener('submit',async(event)=>{
+ event.preventDefault();
+ const sku=$('nuevo-sku').value.trim();const nombre=$('nuevo-nombre').value.trim();
+ if(!window.confirm(`¿Quieres registrar el producto «${nombre}» (${sku}) en bd_catalogo? Esta operación modifica los datos reales de Neon.`))return;
+ mensaje('msg-registro','Registrando producto...');
+ const nuevo={sku,nombre,id_categoria:Number($('nuevo-categoria').value),precio_lista:$('nuevo-precio').value};
+ try {const r=await solicitar('/api/catalogo/productos',{method:'POST',body:nuevo,auth:true});
+   mensaje('msg-registro',`Producto registrado correctamente: ID ${r.id_producto}, SKU ${r.sku}. Consulta el catálogo para comprobarlo.`,'ok');
+ }catch(e){mensaje('msg-registro',e.message,'error');}
+});
+
+</script>
+</body></html>

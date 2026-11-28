@@ -1,0 +1,107 @@
+services:
+  - type: web
+    name: empresa-comercial-catalogo
+    runtime: python
+    plan: free
+    rootDir: 02_Microservicios/catalogo
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /salud
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: API_ACCESS_KEY
+        sync: false
+      - key: PANEL_URLS_JSON
+        sync: false
+  - type: web
+    name: empresa-comercial-identidad
+    runtime: python
+    plan: free
+    rootDir: 02_Microservicios/identidad
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /salud
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: API_ACCESS_KEY
+        sync: false
+      - key: PANEL_URLS_JSON
+        sync: false
+  - type: web
+    name: empresa-comercial-compras
+    runtime: python
+    plan: free
+    rootDir: 02_Microservicios/compras
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /salud
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: API_ACCESS_KEY
+        sync: false
+      - key: PANEL_URLS_JSON
+        sync: false
+      - key: CATALOGO_API_URL
+        sync: false
+      - key: CATALOGO_API_KEY
+        sync: false
+      - key: IDENTIDAD_API_URL
+        sync: false
+      - key: IDENTIDAD_API_KEY
+        sync: false
+      - key: SERVICIO_HTTP_TIMEOUT
+        value: "90"
+  - type: web
+    name: empresa-comercial-inventarios
+    runtime: python
+    plan: free
+    rootDir: 02_Microservicios/inventarios
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /salud
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: API_ACCESS_KEY
+        sync: false
+      - key: PANEL_URLS_JSON
+        sync: false
+      - key: CATALOGO_API_URL
+        sync: false
+      - key: CATALOGO_API_KEY
+        sync: false
+      - key: SERVICIO_HTTP_TIMEOUT
+        value: "90"
+  - type: web
+    name: empresa-comercial-ventas
+    runtime: python
+    plan: free
+    rootDir: 02_Microservicios/ventas
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /salud
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: API_ACCESS_KEY
+        sync: false
+      - key: PANEL_URLS_JSON
+        sync: false
+  - type: web
+    name: empresa-comercial-reportes
+    runtime: python
+    plan: free
+    rootDir: 02_Microservicios/reportes
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /salud
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: API_ACCESS_KEY
+        sync: false
+      - key: PANEL_URLS_JSON
+        sync: false

@@ -1,0 +1,27 @@
+EMPRESA COMERCIAL - FASE 3 - REGISTRO DE VALIDACION
+Fecha: 2026-11-26
+
+PRUEBAS DE API CON BD SIMULADA (NO LA INSTANCIA NEON DEL USUARIO)
+ Catalogo:     10 passed
+ Identidad:     4 passed
+ Compras:       4 passed
+ Inventarios:   4 passed
+ Ventas:        4 passed
+ Reportes:      4 passed
+ TOTAL:        30 passed
+
+PRUEBA DE CONFIGURACION (.env TEMPORAL FICTICIO)
+ 5 archivos locales creados, con base y usuario propios, host/SSL reutilizados.
+ No se modifico la BD del usuario ni se expusieron credenciales reales.
+
+PRUEBA DE ENCENDIDO REAL EN LOCALHOST (SIN ACCESO A NEON)
+ Seis procesos Uvicorn lanzados con iniciar_servicios.py.
+ Los seis endpoints /salud respondieron HTTP 200.
+ Los seis endpoints /panel respondieron HTTP 200.
+ Los procesos se terminaron limpiamente con Ctrl+C.
+
+PENDIENTES REALES
+ - Cinco nuevas conexiones a Neon, con credenciales del equipo.
+ - Consulta de informe corporativo a traves de dblink usando usr_reportes_app.
+ - Ejercicio HTTP Inventarios -> Catalogo y Compras -> Catalogo/Identidad.
+ - Despliegue publico con HTTPS tras rotar credenciales de demostracion.
